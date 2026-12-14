@@ -1,6 +1,6 @@
 ---
 name: ai-lesson-plan-v2
-description: يصمّم خطة درس (مجرى الدرس/تحضير الدرس) باللغة العربية مع دمج الذكاء الاصطناعي، ويُخرجها ملف Word مطابقًا للقالب الرسمي «نموذج تحضير درس مع دمج الذكاء الاصطناعي». Also reviews and scores an existing plan against a rubric (مراجعة/تقييم خطة). Use whenever a lecturer, teacher or student-teacher wants to plan, draft, fill in, review, grade or improve a lesson plan that integrates AI, even if they only say "حضّر لي درس", "خطة درس", "מערך שיעור", "lesson plan with AI", mention the template, the two axes (safe/responsible use, creativity & innovation), or ask how to use ChatGPT/Claude/Canva/image tools in a lesson.
+description: يصمّم خطة درس (مجرى الدرس/تحضير الدرس) باللغة العربية مع دمج الذكاء الاصطناعي، ويُخرجها ملف PDF (وليس Word) بشكل القالب الرسمي «نموذج تحضير درس مع دمج الذكاء الاصطناعي». Also reviews and scores an existing plan against a rubric (مراجعة/تقييم خطة). Use whenever a lecturer, teacher or student-teacher wants to plan, draft, fill in, review, grade or improve a lesson plan that integrates AI, even if they only say "حضّر لي درس", "خطة درس", "מערך שיעור", "lesson plan with AI", mention the template, the two axes (safe/responsible use, creativity & innovation), or ask how to use ChatGPT/Claude/Canva/image tools in a lesson.
 ---
 
 # تخطيط درس مع دمج الذكاء الاصطناعي
@@ -28,7 +28,7 @@ description: يصمّم خطة درس (مجرى الدرس/تحضير الدرس
 اعرض على المستخدم المحورين باختصار، واقترح الأنسب لدرسه مع تعليل من جملة واحدة. التفاصيل والبنود في `references/axes.md`. القاعدة: **محور واحد** يُملأ في القالب مع بند واحد على الأقل، ويُحذف المحور الآخر (القالب نفسه يطلب حذف ما لا يلائم الدرس).
 
 ### 3. اكتب المسودة الكاملة
-اكتب الخطة كلها في ملف JSON ثم أعرض ملخصًا للمستخدم ليصحّح. أرشدك في الكتابة:
+اكتب الخطة كلها في ملف `plan.js` (الخطوة 5 تشرح صيغته) ثم اعرض ملخصًا للمستخدم ليصحّح. أرشدك في الكتابة:
 
 - **الأهداف** قابلة للقياس (يصف، يقارن، يكتشف) وتشمل هدفًا واحدًا على الأقل يخصّ الذكاء الاصطناعي.
 - **«القيمة المضافة»** تجيب عمّا يتيحه الذكاء الاصطناعي هنا مما لا يتيحه الأسلوب العادي. إن لم تجد جوابًا مقنعًا فأخبر المستخدم بصراحة واقترح درسًا أو محورًا أنسب.
@@ -43,24 +43,38 @@ description: يصمّم خطة درس (مجرى الدرس/تحضير الدرس
 ### 4. راجع قبل التسليم
 مرّ على `references/checklist.md` وصحّح أي خلل بنفسك قبل أن تُظهر الناتج.
 
-### 5. أنتج ملف Word
-احفظ JSON ثم شغّل:
+### 5. أنتج ملف PDF
 
-macOS وLinux:
+لا يلزم تثبيت أي برنامج: القالب صفحة HTML، ومتصفح Chrome أو Edge يطبعها إلى PDF.
+
+أنشئ مجلدًا جديدًا للدرس (مثل `lesson-water-cycle/`)، وانسخ إليه `assets/template.html` باسم `lesson.html`، واكتب بجانبه `plan.js`. لا تقرأ القالب ولا تعدّله (فيه صور مضمّنة طويلة)، فالبيانات كلها في `plan.js`:
+
+```js
+window.PLAN = {
+  "lesson_topic": "…",
+  "axis": 1,
+  "axis_items": [1, 3],
+  "flow": { "opening": { "text": "…", "time": "5 د" } }
+};
+```
+
+ثم اطبع. macOS:
 
 ```bash
-python3 -m pip install python-docx   # مرة واحدة إن لزم
-python3 <skill-dir>/scripts/fill_template.py plan.json "مخرج-الدرس.docx"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="$PWD/lesson.pdf" "$PWD/lesson.html"
 ```
 
-Windows (الأمر `python3` غالبًا غير موجود، فاستعمل `py`):
+Windows (PowerShell؛ متصفح Edge موجود أصلًا):
 
 ```powershell
-py -m pip install python-docx
-py <skill-dir>\scripts\fill_template.py plan.json "مخرج-الدرس.docx"
+Start-Process -Wait "msedge" -ArgumentList '--headless','--disable-gpu','--no-pdf-header-footer',"--print-to-pdf=`"$PWD\lesson.pdf`"","`"$PWD\lesson.html`""
 ```
 
-السكربت يعدّل القالب الأصلي (`assets/template.docx`) بدل إعادة بنائه، فيبقى الشكل الرسمي والاتجاه من اليمين لليسار. مفاتيح JSON وأمثلتها في `examples/sample-plan.json`:
+Linux: الأمر نفسه باسم `google-chrome` أو `chromium`.
+
+**إذا لم يوجد متصفح يمكن تشغيله** (مثل claude.ai): ادمج البيانات داخل الصفحة، أي استبدل السطر `<script src="plan.js"></script>` بوسم `<script>` يحوي نص `plan.js` (بأمر أو سكربت، دون قراءة القالب)، وسلّم `lesson.html` وحده، واطلب من المستخدم: افتحه في المتصفح ← طباعة ← «حفظ كـPDF»، مع إلغاء «الرؤوس والتذييلات».
+
+**افحص الناتج:** افتح الـPDF واقرأه. إن ظهر مربع أحمر في أعلى الصفحة فصحّح `plan.js` وأعد الطباعة. وإن لم تستطع رؤية الملف فقل ذلك للمستخدم.
 
 | المفتاح | الخانة |
 |---|---|
@@ -72,19 +86,25 @@ py <skill-dir>\scripts\fill_template.py plan.json "مخرج-الدرس.docx"
 | `teacher_role`, `student_role`, `ai_added_value`, `verification`, `ethics` | الأدوار والقيمة والأخلاق |
 | `sources`, `differentiation`, `outcome`, `transparency` | بقية الخانات |
 | `flow.opening / main / summary / homework / assessment / enrichment` | كل منها `{text, time}` |
+| `reflection_goals`, `reflection_students`, `reflection_challenges`, `reflection_changes` | التأمل الذاتي، بعد تنفيذ الدرس فقط |
+| `notes` | ملاحظات إضافية |
 
-القيم نصوص، أو قوائم تُحوَّل إلى نقاط. أي مفتاح غائب تبقى خانته كما في القالب.
+القيم نصوص، أو قوائم تُحوَّل إلى نقاط. أي مفتاح غائب تبقى خانته فارغة. مثال كامل: `examples/sample-plan.js`.
 
 ### 6. سلّم الناتج
-أعطِ المستخدم مسار الملف، وبيّن في سطرين ما اخترتَه من المحور والأداة وما افترضتَه، ونبّه إلى ما يحتاج تأكيدًا (مثل شروط عمر الأداة أو موافقة المعلم المتعاون) ولا تدّعِ أنك تحققت منه إن لم تفعل.
+أعطِ المستخدم مسار ملف PDF، واحتفظ بـ`plan.js` و`lesson.html` بجانبه لإعادة الإصدار، وبيّن في سطرين ما اخترتَه من المحور والأداة وما افترضتَه، ونبّه إلى ما يحتاج تأكيدًا (مثل شروط عمر الأداة أو موافقة المعلم المتعاون) ولا تدّعِ أنك تحققت منه إن لم تفعل.
+
+## بعد تنفيذ الدرس: التأمل الذاتي
+
+إن عاد المستخدم بإجابات التأمل، فأضف مفاتيح `reflection_*` إلى `plan.js` نفسه بكلماته هو، وأعد الطباعة. لا تؤلّف إجابات عنه.
 
 ## مراجعة خطة جاهزة
 
 عندما يرفع المستخدم خطة (مثلًا محاضر يراجع خطة طالب معلّم) ويطلب رأيًا أو تقييمًا:
 
-1. اقرأ الملف: `python3 <skill-dir>/scripts/read_plan.py "الخطة.docx"` (في Windows: `py`).
+1. اقرأ الملف. PDF: اقرأه مباشرة. Word: `python3 <skill-dir>/scripts/read_plan.py "الخطة.docx"` (في Windows: `py`)، ولا يحتاج مكتبات. إن لم يوجد Python فاطلب الخطة PDF.
 2. قيّم حسب `references/rubric.md`، واستعن بـ `references/checklist.md` و`references/axes.md`.
 3. اعرض المراجعة بالشكل المحدد في السلّم. لا تعدّل الملف ولا تُعد كتابة الخطة إلا إذا طُلب منك.
-4. إن طُلب التعديل، فاكتب ملفًا جديدًا ولا تستبدل الأصلي.
+4. إن طُلب التعديل، فاكتب ملف PDF جديدًا ولا تستبدل الأصلي.
 
 إن كانت الخطة خطة طالب وفيها أسماء أو بيانات عن تلاميذ، فلا تنقلها إلى المراجعة.

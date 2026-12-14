@@ -1,46 +1,37 @@
 #!/usr/bin/env python3
-"""Print the contents of a lesson plan (.docx built on the template) as plain text for review.
+"""Print a Word (.docx) lesson plan as plain text for review. Standard library only.
 
 Usage:  python3 read_plan.py plan.docx      (Windows: py read_plan.py plan.docx)
+Table cells are separated by lines; each row starts with "## ".
 """
 import sys
+import zipfile
+import xml.etree.ElementTree as ET
 
-try:
-    import docx
-except ImportError:
-    sys.exit("python-docx is missing. Run: python3 -m pip install python-docx  (Windows: py -m pip install python-docx)")
-
-# Windows consoles default to a legacy code page that cannot print Arabic.
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, "reconfigure"):
-        stream.reconfigure(encoding="utf-8", errors="replace")
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
-def unique(cells):
-    """Merged cells repeat in python-docx; keep each one once."""
-    seen, out = [], []
-    for c in cells:
-        if c._tc not in seen:
-            seen.append(c._tc)
-            out.append(c.text.strip())
-    return [t for t in out if t]
+def text_of(el):
+    lines = ("".join(t.text or "" for t in p.iter(W + "t")).strip() for p in el.iter(W + "p"))
+    return "\n".join(l for l in lines if l)
 
 
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    d = docx.Document(sys.argv[1])
-    for p in d.paragraphs:  # header lines, lesson-flow title and reflection section
-        if p.text.strip():
-            print(p.text.strip())
-    for n, table in enumerate(d.tables, 1):
-        print(f"\n===== table {n} =====")
-        for row in table.rows:
-            cells = unique(row.cells)
-            if cells:
-                print("\n## " + cells[0])
-                for text in cells[1:]:
-                    print(text)
+    # Windows consoles default to a legacy code page that cannot print Arabic.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    with zipfile.ZipFile(sys.argv[1]) as z:
+        body = ET.fromstring(z.read("word/document.xml")).find(W + "body")
+    for el in body:
+        if el.tag == W + "tbl":
+            for row in el.iter(W + "tr"):
+                cells = [t for t in (text_of(c) for c in row.iter(W + "tc")) if t]
+                if cells:
+                    print("\n## " + "\n".join(cells))
+        elif text_of(el):
+            print(text_of(el))
 
 
 if __name__ == "__main__":
