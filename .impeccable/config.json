@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "quizzes/early-childhood.html"
+        ],
+        "createdAt": "2026-12-14T09:46:28.686Z",
+        "reason": "Claude: measured false positive, button contrast 9.25:1 light and 7.42:1 dark"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "quizzes/digital-safety.html"
+        ],
+        "createdAt": "2026-12-14T12:15:45.009Z",
+        "reason": "Claude: same template button as measured sample, 9.25:1 light and 7.42:1 dark"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "quizzes/claude-skills.html"
+        ],
+        "createdAt": "2026-12-14T15:00:58.812Z",
+        "reason": "Claude: same template button as measured sample, 9.25:1 light and 7.42:1 dark"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "lesson-spear-phishing/lesson.html"
+        ],
+        "createdAt": "2026-12-14T15:30:01.722Z",
+        "reason": "Claude: false positive; official lesson-plan form title at 21pt in a printed A4 document, not a web hero headline"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "lesson-feelings/lesson.html"
+        ],
+        "createdAt": "2026-12-14T15:33:07.237Z",
+        "reason": "Claude: false positive; official lesson-plan form title at 21pt in a printed A4 document, not a web hero headline"
+      }
+    ]
+  }
+}
